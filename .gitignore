@@ -1,0 +1,31 @@
+﻿# Python 缓存
+__pycache__/
+*.pyc
+
+# 虚拟环境
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+
+# 打包产物
+build/
+dist/
+*.exe
+*.pkg
+*.spec
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
+
+# 媒体文件
+*.mp3
+*.mp4
+*.m4a
+*.jpg
+*.png
