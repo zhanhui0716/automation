@@ -1,50 +1,44 @@
-import time
-#SMTP是发送邮件的协议
-#python对SMTP支持有smtplib和email两个模块，email负责构造邮件，smtplib负责发送邮件
-#邮件传输协议
-import smtplib
-# email 用于构建邮件内容
+"""根据交互输入生成一封本地邮件草稿；不联网、不发送。"""
 
-from email.mime.text import MIMEText
-# 用于构建邮件头
-from email.header import Header
+from email import policy
+from email.errors import HeaderParseError
+from email.headerregistry import Address
+from email.message import EmailMessage
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
-def sendMail(mail, content, title):
-    # 发信方的信息：发信邮箱，QQ 邮箱授权码
-    from_addr = '1413094928@qq.com'
-    password = 'xtxtfkpqdzmbigbi'
-    # 收信方邮箱
-    to_addr = mail
-    # 发信服务器 地址
-    # 服务器是一种高性能计算机，作为网络的节点，存储、处理网络上80％的数据、信息
-    #做一个形象的比喻：服务器就像是邮局的交换机，而微机、笔记本、PDA、手机等固定或移动的网络终端
-    smtp_server = 'smtp.qq.com'
-    # 邮箱正文内容，第一个参数为内容，第二个参数为格式(plain 为纯文本)，第三个参数为编码
-    msg = MIMEText(content, 'plain', 'utf-8')
-    # 邮件头信息
-    msg['From'] = Header(from_addr)
-    msg['To'] = Header(to_addr)
-    msg['Subject'] = Header(title)
-    # 开启发信服务，这里使用的是加密传输 端口号
-    #发送邮件的整个过程可能会被窃听。要更安全地发送邮件，可以加密SMTP会话，
-    # 实际上就是先创建SSL安全连接，然后再使用SMTP协议发送邮件
-    server = smtplib.SMTP_SSL(host=smtp_server)
-    server.connect(smtp_server, 465)
-    # 登录发信邮箱
-    server.login(from_addr, password)
-    # 发送邮件
-    server.sendmail(from_addr, to_addr, msg.as_string())
-    # 关闭服务器
-    server.quit()
-    print('发送成功')
-    # 玫玫老师真漂亮
 
-mail=input('请输入你想轰炸的邮箱：')
-content = input('请输入你想发送的内容:')
-title = input('请输入邮件的标题:')
-for i in range(10):
-    sendMail(mail, content, title)
-    time.sleep(1)
+def main():
+    # 这里输入自己的发件邮箱和一个收件邮箱，不要把真实地址写进源码。
+    # 练习时可用 sender@example.com 和 recipient@example.com。
+    # 只生成草稿，不需要 QQ 密码、邮箱授权码或任何登录信息。
+    try:
+        sender = Address(addr_spec=input("发件邮箱：").strip())
+        recipient = Address(addr_spec=input("收件邮箱：").strip())
+        if not sender.domain or not recipient.domain:
+            raise ValueError("地址缺少域名")
+    except (ValueError, HeaderParseError):
+        raise SystemExit("请输入单个完整邮箱地址，例如 sender@example.com。")
 
-# 3501439808@qq.com
+    subject = input("邮件主题：").strip()
+    print("输入正文，可分多行；单独输入 . 结束：")
+    lines = []
+    for line in iter(input, "."):
+        lines.append(line)
 
+    message = EmailMessage(policy=policy.SMTP)
+    message["From"] = sender
+    message["To"] = recipient
+    message["Subject"] = subject
+    message.set_content("\n".join(lines))
+
+    # 草稿含填写的邮箱和正文，因此保存到 .gitignore 已忽略的本地目录。
+    drafts = Path(__file__).resolve().parent / "drafts"
+    drafts.mkdir(exist_ok=True)
+    with NamedTemporaryFile(dir=drafts, prefix="mail-", suffix=".eml", delete=False) as draft:
+        draft.write(message.as_bytes())
+    print(f"草稿已保存：{draft.name}（未发送）")
+
+
+if __name__ == "__main__":
+    main()

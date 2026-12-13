@@ -29,3 +29,24 @@ Thumbs.db
 *.m4a
 *.jpg
 *.png
+
+# Local secrets and private configuration (never commit real values)
+.env
+.env.*
+!.env.example
+!.env.sample
+.envrc
+secrets/
+secrets.json
+secrets.toml
+credentials/
+credentials.json
+config.local.*
+*.local.env
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Local email drafts
+/drafts/
